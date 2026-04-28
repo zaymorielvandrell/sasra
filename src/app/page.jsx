@@ -142,7 +142,7 @@ const Page = () => {
             <div className="flex justify-end">
               <button
                 type="button"
-                className="btn btn-ghost"
+                className="btn btn-soft"
                 disabled={isCopyPending}
                 onClick={handleCopyTranslation}>
                 {isCopyPending ? "Copying..." : "Copy"}
