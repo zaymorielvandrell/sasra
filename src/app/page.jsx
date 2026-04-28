@@ -5,9 +5,9 @@ import { languages, models, tones } from "~/lib/translate"
 
 const Page = () => {
   const [text, setText] = useState("")
-  const [sourceLanguage, setSourceLanguage] = useState("id")
-  const [targetLanguage, setTargetLanguage] = useState("en")
-  const [tone, setTone] = useState("neutral")
+  const [sourceLanguage, setSourceLanguage] = useState(languages[1].code)
+  const [targetLanguage, setTargetLanguage] = useState(languages[0].code)
+  const [tone, setTone] = useState(tones[2].id)
   const [model, setModel] = useState(models[0].id)
   const [translation, setTranslation] = useState("")
   const [error, setError] = useState("")
@@ -55,7 +55,7 @@ const Page = () => {
     })
   }
 
-  const copyTranslation = () => {
+  const handleCopyTranslation = () => {
     if (!translation) {
       return
     }
@@ -63,7 +63,7 @@ const Page = () => {
     startCopyTransition(async () => {
       await Promise.all([
         navigator.clipboard.writeText(translation),
-        new Promise((resolve) => setTimeout(resolve, 1500)),
+        new Promise((resolve) => setTimeout(resolve, 1000)),
       ])
     })
   }
@@ -135,7 +135,7 @@ const Page = () => {
           </select>
           <textarea
             className="textarea min-h-80 w-full resize-none"
-            placeholder="Translation"
+            placeholder="..."
             readOnly
             value={translation}></textarea>
           {translation && (
@@ -144,7 +144,7 @@ const Page = () => {
                 type="button"
                 className="btn btn-ghost"
                 disabled={isCopyPending}
-                onClick={copyTranslation}>
+                onClick={handleCopyTranslation}>
                 {isCopyPending ? "Copying..." : "Copy"}
               </button>
             </div>

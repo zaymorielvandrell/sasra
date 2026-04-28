@@ -16,5 +16,7 @@ export const tones = [
 
 export const models = [
   { id: "z-ai/glm-4.5-air:free", name: "GLM 4.5 Air" },
-  { id: "minimax/minimax-m2.5:free", name: "MiniMax M2.5" },
+  { id: "openai/gpt-oss-120b:free", name: "GPT OSS" },
+  { id: "nvidia/nemotron-3-nano-30b-a3b:free", name: "Nemotron 3 Nano" },
+  { id: "nvidia/nemotron-3-super-120b-a12b:free", name: "Nemotron 3 Super" },
 ]
