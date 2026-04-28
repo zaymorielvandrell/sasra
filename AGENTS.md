@@ -11,15 +11,16 @@
 ## AI Translation
 
 - The translate endpoint is `src/app/api/translate/route.js` and uses the OpenAI SDK server-side only.
-- Local OpenAI credentials belong in `.env.local` as `OPENAI_API_KEY=...`; keep `.env*.local` untracked and update `.env.example` when env requirements change.
-- The client translate form is `src/app/translate-form.jsx`; keep user-facing UI and error copy in English.
-- Supported OpenAI models are intentionally allowlisted in `src/lib/translate.js` (`gpt-4o-mini`, `gpt-4o`).
+- The translate endpoint requires `OPENAI_BASE_URL` and `OPENAI_API_KEY`; keep local secrets untracked and update `.env.example` when env requirements change.
+- The client translate UI currently lives in `src/app/page.jsx`; keep user-facing UI and error copy in English.
+- Supported models are intentionally allowlisted in `src/lib/translate.js`.
 
 ## Commands
 
 - Install with `npm install`; `package-lock.json` is the lockfile.
 - Dev server: `npm run dev`.
 - Production build: `npm run build`.
+- Production server after a build: `npm run start`.
 - Lint: `npm run lint`.
 - Format all files: `npm run format`.
 - There is currently no `test` or `typecheck` script.
