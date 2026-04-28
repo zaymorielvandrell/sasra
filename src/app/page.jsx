@@ -1,101 +1,154 @@
-import { IconCopy, IconTrash } from "@tabler/icons-react"
+"use client"
 
-const languages = [
-  { code: "en", name: "English" },
-  { code: "id", name: "Indonesian" },
-  { code: "jv", name: "Javanese" },
-]
-
-const tones = [
-  { id: "friendly", name: "Friendly" },
-  { id: "funny", name: "Funny" },
-  { id: "neutral", name: "Neutral" },
-  { id: "polite", name: "Polite" },
-  { id: "witty", name: "Witty" },
-]
-
-const models = [
-  { id: "gpt-5.4-mini", name: "GPT-5.4 mini" },
-  { id: "gpt-5.4", name: "GPT-5.4" },
-  { id: "gpt-5.5", name: "GPT-5.5" },
-]
+import { useState, useTransition } from "react"
+import { languages, models, tones } from "~/lib/translate"
 
 const Page = () => {
+  const [text, setText] = useState("")
+  const [sourceLanguage, setSourceLanguage] = useState("id")
+  const [targetLanguage, setTargetLanguage] = useState("en")
+  const [tone, setTone] = useState("neutral")
+  const [model, setModel] = useState(models[0].id)
+  const [translation, setTranslation] = useState("")
+  const [error, setError] = useState("")
+  const [isTranslating, startTranslateTransition] = useTransition()
+  const [isCopyPending, startCopyTransition] = useTransition()
+
+  const handleTranslate = () => {
+    if (!text.trim()) {
+      setError("Enter text to translate.")
+      return
+    }
+
+    startTranslateTransition(async () => {
+      setError("")
+
+      try {
+        const response = await fetch("/api/translate", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            text,
+            sourceLanguage,
+            targetLanguage,
+            tone,
+            model,
+          }),
+        })
+
+        const result = await response.json()
+
+        if (!response.ok) {
+          throw new Error(result.error || "Failed to translate text.")
+        }
+
+        startTranslateTransition(() => {
+          setTranslation(result.translation)
+        })
+      } catch (error) {
+        startTranslateTransition(() => {
+          setError(error.message)
+        })
+      }
+    })
+  }
+
+  const copyTranslation = () => {
+    if (!translation) {
+      return
+    }
+
+    startCopyTransition(async () => {
+      await Promise.all([
+        navigator.clipboard.writeText(translation),
+        new Promise((resolve) => setTimeout(resolve, 1500)),
+      ])
+    })
+  }
+
   return (
     <div className="mt-32 flex flex-col gap-2 lg:flex-row">
       <div className="card w-full">
         <div className="card-body">
-          <div className="flex items-center gap-2">
-            <fieldset className="fieldset">
-              <legend className="fieldset-legend">Source Language</legend>
-              <select defaultValue="id" className="select">
-                {languages.map((language) => (
-                  <option key={language.code} value={language.code}>
-                    {language.name}
-                  </option>
-                ))}
-              </select>
-            </fieldset>
-            <fieldset className="fieldset">
-              <legend className="fieldset-legend">Tone of Voice</legend>
-              <select defaultValue="neutral" className="select">
-                {tones.map((tone) => (
-                  <option key={tone.id} value={tone.id}>
-                    {tone.name}
-                  </option>
-                ))}
-              </select>
-            </fieldset>
-          </div>
-          <textarea
-            placeholder="Type or paste text here to translate"
-            className="textarea min-h-60 w-full resize-none"></textarea>
-          <div className="flex items-center justify-between">
-            <button
-              type="button"
-              className="btn btn-square btn-ghost"
-              aria-label="Clear source text">
-              <IconTrash className="size-4" />
-            </button>
-            <div className="flex items-center gap-2">
-              <select defaultValue="gpt-5.4-mini" className="select">
-                {models.map((model) => (
-                  <option key={model.id} value={model.id}>
-                    {model.name}
-                  </option>
-                ))}
-              </select>
-              <button type="button" className="btn btn-primary">
-                AI Translate
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div className="card w-full">
-        <div className="card-body">
-          <fieldset className="fieldset">
-            <legend className="fieldset-legend">Target Language</legend>
-            <select defaultValue="en" className="select w-fit">
+          <div className="flex gap-2">
+            <select
+              className="select w-fit"
+              value={sourceLanguage}
+              onChange={(event) => setSourceLanguage(event.target.value)}>
               {languages.map((language) => (
                 <option key={language.code} value={language.code}>
                   {language.name}
                 </option>
               ))}
             </select>
-          </fieldset>
+            <select
+              className="select w-fit"
+              value={tone}
+              onChange={(event) => setTone(event.target.value)}>
+              {tones.map((tone) => (
+                <option key={tone.id} value={tone.id}>
+                  {tone.name}
+                </option>
+              ))}
+            </select>
+          </div>
           <textarea
-            placeholder="Translation"
-            readOnly
-            className="textarea min-h-60 w-full resize-none"></textarea>
-          <div className="flex justify-end">
+            className="textarea min-h-80 w-full resize-none"
+            placeholder="Type or paste text here to translate"
+            value={text}
+            onChange={(event) => setText(event.target.value)}></textarea>
+          {error && <p className="text-error">{error}</p>}
+          <div className="flex justify-end gap-2">
+            <select
+              className="select w-fit"
+              value={model}
+              onChange={(event) => setModel(event.target.value)}>
+              {models.map((model) => (
+                <option key={model.id} value={model.id}>
+                  {model.name}
+                </option>
+              ))}
+            </select>
             <button
               type="button"
-              className="btn btn-square btn-ghost"
-              aria-label="Copy translation">
-              <IconCopy className="size-4" />
+              className="btn btn-primary"
+              disabled={isTranslating}
+              onClick={handleTranslate}>
+              {isTranslating ? "Translating..." : "AI Translate"}
             </button>
           </div>
+        </div>
+      </div>
+      <div className="card w-full">
+        <div className="card-body">
+          <select
+            className="select w-fit"
+            value={targetLanguage}
+            onChange={(event) => setTargetLanguage(event.target.value)}>
+            {languages.map((language) => (
+              <option key={language.code} value={language.code}>
+                {language.name}
+              </option>
+            ))}
+          </select>
+          <textarea
+            className="textarea min-h-80 w-full resize-none"
+            placeholder="Translation"
+            readOnly
+            value={translation}></textarea>
+          {translation && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={isCopyPending}
+                onClick={copyTranslation}>
+                {isCopyPending ? "Copying..." : "Copy"}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
