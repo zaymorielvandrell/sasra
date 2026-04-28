@@ -6,9 +6,9 @@ const sans = Geist({ variable: "--font-sans", subsets: ["latin"] })
 const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] })
 
 export const metadata = {
-  title: "Sasra — Free AI Translator for Fast, Accurate Results",
+  title: "Sasra — AI Translator with Tone and Model Options",
   description:
-    "Sasra is a free AI translator that turns text into clear, accurate translations instantly. Simple, fast, and built for everyday use.",
+    "Sasra is an AI-powered translation app with tone controls and model selection for adapting translations to different styles and use cases.",
 }
 
 const RootLayout = ({ children }) => {
